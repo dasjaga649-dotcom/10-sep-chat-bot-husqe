@@ -1666,7 +1666,7 @@ const BotMessage: React.FC<{
           return (
             <div className="p-4 rounded-xl prose text-gray-800">
               {!imagesReady ? (
-                <div className="px-4 py-2"><LoadingAnimation className="chat-loader-inline" direction="right" /></div>
+                <div className="px-4 py-2"><LoadingAnimation className="chat-loader-inline" direction="right" src={MEDIA_LOADER_JSON} /></div>
               ) : (
                 <>
                   <div ref={answerRef} className="answer-html" dangerouslySetInnerHTML={{ __html: beforeHtml }} />
@@ -1987,7 +1987,7 @@ const RelatedContentCarousel: React.FC<{ items: RelatedContent[] }> = ({ items }
                   }}
                 />
                 <div className="favicon-fallback" style={{ display: 'none' }}>
-                  ����
+                  �����
                 </div>
               </div>
               <div className="mini-card-content">
