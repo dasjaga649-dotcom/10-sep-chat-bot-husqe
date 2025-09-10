@@ -7,6 +7,9 @@ import { User, Building, Settings, Briefcase, BarChart, Trophy, Laptop, Phone } 
 import gifOverrides, { GifOverridesMap, GifOverride } from './gif-overrides';
 import lottie from 'lottie-web';
 
+// Special loader animation for images & GIFs (user-provided JSON)
+const MEDIA_LOADER_JSON = 'https://cdn.builder.io/o/assets%2F7e865819c21a4e00b8b72a9a0a7b9355%2F8e09f809b1c243ffa5b1e25efbfac79c?alt=media&token=e7667ee7-b512-4d8f-8404-c02b4f42c124&apiKey=7e865819c21a4e00b8b72a9a0a7b9355';
+
 // Chat loading animation using Lottie
 const LoadingAnimation: React.FC<{ className?: string; src?: string; direction?: 'left' | 'right' }> = ({ className, src, direction = 'right' }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
