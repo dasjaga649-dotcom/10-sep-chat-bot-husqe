@@ -700,6 +700,7 @@ function App() {
     ];
     setMessages(reset);
     try { const toSave = reset.map(m => ({ ...m, timestamp: (m.timestamp as Date).toISOString() })); localStorage.setItem('__chatMsgs', JSON.stringify(toSave)); } catch {}
+    try { localStorage.removeItem('__contactNoteShown'); } catch {}
     setInputValue('');
     setCurrentPage('client');
     setShowMenu(false);
