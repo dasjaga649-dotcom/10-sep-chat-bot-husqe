@@ -465,6 +465,16 @@ function App() {
     const current = loadDaily();
     if (current.count >= 10) {
       setCurrentPage('chat');
+      // Always show a clear rate-limit message to avoid blank chat views
+      const rateMsg: Message = {
+        id: Date.now(),
+        text: "Daily limit reached. Please contact our team for your query at: Phone: +91 88674 87771 Email: sales@hutechsolutions.com . We will get back to you in 1 business day.",
+        isUser: false,
+        timestamp: new Date(),
+        hideActions: true
+      };
+      setMessages(prev => [...prev, rateMsg]);
+
       const submittedToday = (localStorage.getItem('__contactSubmitted') || '') === todayKey();
       if (submittedToday) {
         const noteShown = (localStorage.getItem('__contactNoteShown') || '') === todayKey();
