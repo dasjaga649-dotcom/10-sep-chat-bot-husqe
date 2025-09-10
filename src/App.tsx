@@ -1584,6 +1584,7 @@ const BotMessage: React.FC<{
     return all;
   }, [message.text, response?.tables]);
   const [imagesReady, setImagesReady] = useState(true);
+  const [errorGifLoaded, setErrorGifLoaded] = useState(false);
   useEffect(() => {
     if (!answerImages || answerImages.length === 0) { setImagesReady(true); return; }
     setImagesReady(false);
@@ -1666,16 +1667,25 @@ const BotMessage: React.FC<{
               {/* Error GIF based on error kind */}
               {message.errorKind && (
                 <div className="px-4 mb-4 answer-gif-wrapper">
-                  <img
-                    src={ERROR_GIFS[message.errorKind] || ERROR_GIFS.unknown_error}
-                    alt={message.errorKind.replace(/_/g, ' ')}
-                    className="answer-gif rounded-lg"
-                    onError={(e) => {
-                      const fallback = 'data:image/gif;base64,R0lGODlhAQABAPAAAP///wAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==';
-                      const el = e.currentTarget as HTMLImageElement;
-                      if (el.src !== fallback) el.src = fallback;
-                    }}
-                  />
+                  <div style={{ position: 'relative', display: 'inline-block' }}>
+                    {!errorGifLoaded && (
+                      <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <LoadingAnimation className="chat-loader-inline" direction="right" />
+                      </div>
+                    )}
+                    <img
+                      src={ERROR_GIFS[message.errorKind] || ERROR_GIFS.unknown_error}
+                      alt={message.errorKind.replace(/_/g, ' ')}
+                      className="answer-gif rounded-lg"
+                      style={{ opacity: errorGifLoaded ? 1 : 0 }}
+                      onLoad={() => setErrorGifLoaded(true)}
+                      onError={(e) => {
+                        const fallback = 'data:image/gif;base64,R0lGODlhAQABAPAAAP///wAAACH5BAAAAAAALAAAAAABAAEAAAICRAEAOw==';
+                        const el = e.currentTarget as HTMLImageElement;
+                        if (el.src !== fallback) el.src = fallback;
+                      }}
+                    />
+                  </div>
                 </div>
               )}
               {/* Context GIF only when not an error */}
@@ -1995,6 +2005,7 @@ const AnswerImagesCarousel: React.FC<{ images: string[] }> = ({ images }) => {
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [validImages, setValidImages] = useState<string[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [loaded, setLoaded] = useState<Record<string, boolean>>({});
 
   // Preload and keep only valid image URLs
   useEffect(() => {
@@ -2032,11 +2043,18 @@ const AnswerImagesCarousel: React.FC<{ images: string[] }> = ({ images }) => {
       </button>
       <div ref={containerRef} className="answer-images-horizontal">
         {validImages.map((src, i) => (
-          <div key={`${src}-${i}`} className="answer-image-card">
+          <div key={`${src}-${i}`} className="answer-image-card" style={{ position: 'relative' }}>
+            {!loaded[src] && (
+              <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <LoadingAnimation className="chat-loader-inline" direction="right" />
+              </div>
+            )}
             <img
               src={src}
               alt={`image ${i+1}`}
               className="answer-image"
+              style={{ opacity: loaded[src] ? 1 : 0 }}
+              onLoad={() => setLoaded(prev => ({ ...prev, [src]: true }))}
               onError={() => setValidImages(prev => prev.filter(s => s !== src))}
             />
           </div>
@@ -2052,6 +2070,8 @@ const AnswerImagesCarousel: React.FC<{ images: string[] }> = ({ images }) => {
 
 const AnswerGifSmart: React.FC<{ query?: string; answer?: string; related?: RelatedContent[]; hasInlineImage?: boolean }> = ({ query, answer, related, hasInlineImage }) => {
   const [gif, setGif] = useState<{ url: string; link?: string; title?: string } | null>(null);
+  const [gifLoaded, setGifLoaded] = useState(false);
+  useEffect(() => { setGifLoaded(false); }, [gif?.url]);
   useEffect(() => {
     let cancelled = false;
     if (hasInlineImage) { setGif(null); return () => { cancelled = true; }; }
@@ -2396,8 +2416,31 @@ const AnswerGifSmart: React.FC<{ query?: string; answer?: string; related?: Rela
     const el = e.currentTarget as HTMLImageElement;
     if (el.src !== fallbackGif) el.src = fallbackGif;
   };
-  const img = (<img src={gif.url} alt={gif.title || 'gif'} className="answer-gif rounded-lg" onError={onError} />);
-  return <div className="px-4 mb-4 answer-gif-wrapper">{gif.link ? <a href={gif.link} target="_blank" rel="noopener noreferrer">{img}</a> : img}</div>;
+  const baseImg = (
+    <img
+      src={gif.url}
+      alt={gif.title || 'gif'}
+      className="answer-gif rounded-lg"
+      onLoad={() => setGifLoaded(true)}
+      onError={onError}
+      style={{ opacity: gifLoaded ? 1 : 0 }}
+    />
+  );
+  const img = gif.link ? (
+    <a href={gif.link} target="_blank" rel="noopener noreferrer">{baseImg}</a>
+  ) : baseImg;
+  return (
+    <div className="px-4 mb-4 answer-gif-wrapper">
+      <div style={{ position: 'relative', display: 'inline-block' }}>
+        {!gifLoaded && (
+          <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <LoadingAnimation className="chat-loader-inline" direction="right" />
+          </div>
+        )}
+        {img}
+      </div>
+    </div>
+  );
 };
 
 const FileLinksSection: React.FC<{ files: FileLink[] }> = ({ files }) => {
