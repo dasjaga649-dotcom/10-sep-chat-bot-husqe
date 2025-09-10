@@ -1684,7 +1684,7 @@ const BotMessage: React.FC<{
                   <div style={{ position: 'relative', display: 'inline-block' }}>
                     {!errorGifLoaded && (
                       <div style={{ position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                        <LoadingAnimation className="chat-loader-inline" direction="right" />
+                        <LoadingAnimation className="chat-loader-inline" direction="right" src={MEDIA_LOADER_JSON} />
                       </div>
                     )}
                     <img
@@ -1987,7 +1987,7 @@ const RelatedContentCarousel: React.FC<{ items: RelatedContent[] }> = ({ items }
                   }}
                 />
                 <div className="favicon-fallback" style={{ display: 'none' }}>
-                  �����
+                  ����
                 </div>
               </div>
               <div className="mini-card-content">
